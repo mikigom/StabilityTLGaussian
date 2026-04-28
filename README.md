@@ -1,4 +1,4 @@
-# Notebooks
+# Distributional Stability of Tangent-Linearized Gaussian Inference on Smooth Manifolds
 
 Supplementary Jupyter notebooks for
 
