@@ -1,68 +1,71 @@
 # Distributional Stability of Tangent-Linearized Gaussian Inference on Smooth Manifolds
 
-Supplementary Jupyter notebooks for
+Supplementary notebooks for the IEEE Robotics and Automation Letters (RA-L) paper:
 
-> *Distributional Stability of Tangent-Linearized Gaussian Inference on Smooth Manifolds.*
+> **Distributional Stability of Tangent-Linearized Gaussian Inference on Smooth Manifolds**
+>
+> Junghoon Seo, Hakjin Lee, and Jaehoon Sim
 
-Each notebook is self-contained and reproduces a specific set of figures
-or claims from the paper. Running a notebook top-to-bottom regenerates
-the corresponding PNG/PDF assets into `notebook_figures/`.
+The notebooks reproduce and extend the paper's circle and planar-pushing
+experiments for tangent-linearized Gaussian marginalization and conditioning on
+smooth manifolds.
 
 ## Requirements
 
 - Python 3.9+
 - `numpy`, `scipy`, `matplotlib`
-- Jupyter (or any environment that can execute `.ipynb`)
+- Jupyter, VS Code, or another `.ipynb` execution environment
 
-All notebooks fix the RNG seed (`SEED = 42`) so results are deterministic.
+All notebooks seed NumPy random generation with `42` for deterministic runs.
 
 ## Notebooks
 
-### 1. `notebook_circle_benchmark.ipynb` — Circle Benchmark (Marginalization)
+### 1. `notebook_circle_benchmark.ipynb` - Circle Benchmark
 
-Reproduces the **isotropic circle benchmark** of Section III and extends
-it with anisotropic-covariance stress tests and mean-offset sweeps.
+Reproduces the 2-D circle benchmark from Section V-A of the paper and connects
+the observed calibration regimes to the marginalization bound in Theorem III.1.
 
-- Setting: manifold $\mathcal{M}=\{x\in\mathbb{R}^2:\|x\|=R\}$, curvature
-  $\kappa=1/R$, reach $\rho=R$; ambient $X\sim\mathcal{N}(\mu,\Sigma)$
-  with $\mu=(R+\delta,0)$ and linearization point $\tilde\mu=(R,0)$.
-- Operations compared: **exact marginalization** (metric projection
-  $Y=R\,X/\|X\|$) vs. **tangent-retraction approximation**.
-- Evaluates the $W_2$ bound quantities of **Theorem III.1** specialized
-  to the circle.
-- Produces Figures 1–4 of the paper (visual demonstration, quantitative
-  metrics, phase diagram, generality extension).
+- Setting: manifold `M = {x in R^2 : ||x|| = R}`, curvature `kappa = 1/R`,
+  reach `rho = R`; ambient `X ~ N(mu, Sigma)` with `mu = (R + delta, 0)` and
+  linearization point `mu_tilde = (R, 0)`.
+- Baseline: isotropic covariance with `delta = 0.2`, `R in {0.5, 1, 2}`, and
+  `sigma/R in [0.02, 1.2]`.
+- Stress tests: anisotropic covariance with
+  `eta = sigma_n/sigma_t in {0.5, 1, 2, 4}` and offset sweeps in `delta/R`.
+- Generates high-DPI PNGs in `notebook_figures/`, including the circle metrics
+  and generality figures used by the paper, plus supplementary visual and phase
+  diagnostics.
 
-### 2. `notebook_conditioning_comparison.ipynb` — Conditioning Comparison
+### 2. `notebook_conditioning_comparison.ipynb` - Conditioning Comparison
 
-Experimentally verifies the **conditioning comparison** paragraph and
-**Theorem IV.1**: tangent-chart conditioning breaks down *before* its
-marginalization counterpart, with mode-shift and variance-mismatch
-artifacts emerging below the $\sigma/R\approx 1/6$ threshold.
+Checks the conditioning behavior discussed in Section V-A and Theorem IV.1.
+The key paper claim is that tangent-chart conditioning degrades earlier than
+the corresponding marginalization approximation: around the `sigma/R = 1/6`
+locality marker it already has less overconfidence headroom, and the
+variance-ratio boundary is reached at a smaller spread.
 
-- Exact conditioning via inverse CDF of the surface-measure density
-  $p(\theta)\propto\exp\!\bigl(-\tfrac12(x(\theta)-\mu)^\top\Sigma^{-1}
-  (x(\theta)-\mu)\bigr)$ on the circle.
-- Linearized conditioning on the tangent line followed by retraction.
-- Six experiments: density comparison across regimes, break-down
-  threshold, mode shift under tangential offset, chart-distortion
-  quantities $\eta_r$ and $\|\Omega\|\kappa_\Psi$, density-shape
-  artifacts that $W_2$ underestimates, and a detailed view at
-  $\sigma/R=0.5$.
+- Exact conditioning uses the surface-measure density on the circle,
+  `p(theta) proportional to exp(-0.5 (x(theta)-mu)^T Sigma^{-1}
+  (x(theta)-mu))`.
+- Linearized conditioning samples a Gaussian on the tangent line and retracts
+  it to the circle.
+- Experiments compare density shape, variance ratio, coverage, mode shift under
+  tangential offset, chart-distortion terms, and the `sigma/R = 0.5` moderate
+  spread regime where density-shape artifacts become visible.
 
-### 3. `notebook_planar_pushing.ipynb` — Planar Pushing
+### 3. `notebook_planar_pushing.ipynb` - Planar Pushing
 
-Reproduces the **planar pushing** experiment (contact-rich scenario
-adapted from Guo et al., ICRA 2025 and Qadri et al., InCOpt, IROS 2022).
+Reproduces the contact-rich planar-pushing experiment adapted from Guo et al.
+(ICRA 2025) and Qadri et al. (InCOpt, IROS 2022).
 
-- Constrained covariance extraction via tangent-space projection.
-- Trajectory-wide locality diagnostics (curvature, reach, spread).
-- Directional noise stress test separating normal and tangential
-  components.
-- Generates the covariance-ellipse scenario visualization, covariance
-  and constraint-satisfaction metric figures, enhanced temporal
-  diagnostics, and the directional-noise overconfidence figures used
-  in the paper.
+- Setting: rectangular box with `(w, h) = (0.2, 1.0)` m, circular probe radius
+  `r_p = 0.1` m, and `n_steps = 50`.
+- Odometry noise: `Q = diag(0.03^2, 0.03^2, 0.01^2)`.
+- Computes constrained covariance by tangent-space conditioning,
+  `Sigma_con = N (N^T F N)^{-1} N^T`.
+- Reports trajectory-wide locality diagnostics, Monte Carlo covariance
+  mismatch, and directional noise stress tests separating normal and tangential
+  uncertainty.
 
 ## Running
 
@@ -74,5 +77,6 @@ jupyter nbconvert --to notebook --execute notebook_conditioning_comparison.ipynb
 jupyter nbconvert --to notebook --execute notebook_planar_pushing.ipynb
 ```
 
-or open each notebook in Jupyter/VS Code and run all cells. Output
-figures are written to `notebook_figures/`.
+or open each notebook in Jupyter/VS Code and run all cells. The circle notebook
+writes figure files to `notebook_figures/`; the conditioning and planar-pushing
+notebooks render their figures inline for inspection or export.
